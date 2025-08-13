@@ -1,0 +1,18 @@
+[
+  {
+    "arguments": [
+      "/usr/bin/clang",
+      "-I./include",
+      "-fPIC",
+      "-Wall",
+      "-Wextra",
+      "-c",
+      "-o",
+      "obj/goroutine/goroutine.o",
+      "src/goroutine/goroutine.c"
+    ],
+    "directory": "/home/user/Projects/DEV/modernc",
+    "file": "/home/user/Projects/DEV/modernc/src/goroutine/goroutine.c",
+    "output": "/home/user/Projects/DEV/modernc/obj/goroutine/goroutine.o"
+  }
+]
