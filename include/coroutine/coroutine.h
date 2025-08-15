@@ -1,7 +1,7 @@
 #ifndef COROUTINE_H
 #define COROUTINE_H
 
-#include <context_switch.h>
+#include "../context_switch.h"
 #include <stdarg.h>
 
 #define STACK_SIZE 4096

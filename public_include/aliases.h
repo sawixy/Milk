@@ -14,15 +14,19 @@ typedef unsigned int        u32;
 typedef long long           i64;
 typedef unsigned long long  u64;
 
-typedef size                i64;
-typedef usize               u64;
+typedef i64                 isize;
+typedef u64               usize;
 #elif __SIZEOF_POINTER__ == 4
-typedef size                i32;
-typedef usize               u32;
+typedef i32               isize;
+typedef u32               usize;
 #else
     #error("Unsupported architecture")
 #endif
 
+typedef float f32;
+typedef double f64;
 
+typedef char* str;
+typedef void* addr;
 
 #endif // ALIASES_H

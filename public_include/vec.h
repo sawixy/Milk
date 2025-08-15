@@ -18,11 +18,12 @@
         return v; \
     } \
      \
-    __attribute__((always_inline)) T* v##T##_get(v##T* v, int index){ \
+    T* v##T##_get(v##T* v, int index){ \
+        if (index >= v->len) return NULL; \
         return &v->data[index]; \
     } \
      \
-    __attribute__((always_inline)) int v##T##_set(v##T* v, int index, T value){ \
+    int v##T##_set(v##T* v, int index, T value){ \
         if (index >= v->len) return 1; \
          v->data[index] = value; \
          return 0; \
