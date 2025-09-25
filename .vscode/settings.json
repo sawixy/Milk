@@ -12,6 +12,27 @@
         "type_traits": "c",
         "utility": "c",
         "variant": "c",
-        "utils.h": "c"
+        "utils.h": "c",
+        "vector": "cpp",
+        "__bit_reference": "cpp",
+        "__split_buffer": "cpp",
+        "string": "cpp",
+        "chrono": "c",
+        "deque": "c",
+        "forward_list": "c",
+        "list": "c",
+        "unordered_map": "c",
+        "unordered_set": "c",
+        "string_view": "c",
+        "initializer_list": "c",
+        "ranges": "c",
+        "span": "c",
+        "text_encoding": "c",
+        "valarray": "c",
+        "__hash_table": "c",
+        "__tree": "c",
+        "ios": "c",
+        "map": "c",
+        "set": "c"
     }
 }
