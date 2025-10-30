@@ -1,18 +1,68 @@
 [
   {
     "arguments": [
-      "/usr/bin/clang",
+      "/usr/bin/gcc",
       "-I./include",
+      "-Ipublic_include",
       "-fPIC",
       "-Wall",
       "-Wextra",
       "-c",
       "-o",
-      "obj/goroutine/goroutine.o",
-      "src/goroutine/goroutine.c"
+      "obj/coroutine/scheduler.o",
+      "src/coroutine/scheduler.c"
     ],
     "directory": "/home/user/Projects/DEV/modernc",
-    "file": "/home/user/Projects/DEV/modernc/src/goroutine/goroutine.c",
-    "output": "/home/user/Projects/DEV/modernc/obj/goroutine/goroutine.o"
+    "file": "/home/user/Projects/DEV/modernc/src/coroutine/scheduler.c",
+    "output": "/home/user/Projects/DEV/modernc/obj/coroutine/scheduler.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/gcc",
+      "-I./include",
+      "-Ipublic_include",
+      "-fPIC",
+      "-Wall",
+      "-Wextra",
+      "-c",
+      "-o",
+      "obj/date.o",
+      "src/date.c"
+    ],
+    "directory": "/home/user/Projects/DEV/modernc",
+    "file": "/home/user/Projects/DEV/modernc/src/date.c",
+    "output": "/home/user/Projects/DEV/modernc/obj/date.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/gcc",
+      "-I./include",
+      "-Ipublic_include",
+      "-fPIC",
+      "-Wall",
+      "-Wextra",
+      "-c",
+      "-o",
+      "obj/utils.o",
+      "src/utils.c"
+    ],
+    "directory": "/home/user/Projects/DEV/modernc",
+    "file": "/home/user/Projects/DEV/modernc/src/utils.c",
+    "output": "/home/user/Projects/DEV/modernc/obj/utils.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/gcc",
+      "-c",
+      "obj/coroutine/scheduler.o",
+      "obj/date.o",
+      "obj/utils.o",
+      "-o",
+      "build/libmc.so",
+      "src/context_switch/context_switch_x86_64.S"
+    ],
+    "directory": "/home/user/Projects/DEV/modernc",
+    "file": "/home/user/Projects/DEV/modernc/src/context_switch/context_switch_x86_64.S",
+    "output": "/home/user/Projects/DEV/modernc/build/libmc.so"
   }
 ]

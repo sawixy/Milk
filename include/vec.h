@@ -4,9 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
-#include <stdio.h>
 
-#include "aliases.h"
+#include <milk/aliases.h>
 
 #define MAX_CHUNKS 65536
 #define ELEMENT_IN_CHUNK 256
@@ -178,5 +177,37 @@
         if (v->chunks) { for (int i = 0; i < v->capacity; ++i) { if (v->chunks[i].data) { free(v->chunks[i].data); v->chunks[i].data = NULL; } } free(v->chunks); v->chunks = NULL; } \
         v->len = 0; v->capacity = 0; \
     }
+
+#define DECLARE_VEC(T) \
+    typedef struct v##T##_chunk { \
+        size_t bitmap; \
+        T* data; \
+    } v##T##_chunk; \
+    \
+    typedef struct v##T { \
+        v##T##_chunk* chunks; \
+        int len; \
+        int capacity; \
+    } v##T; \
+     \
+    extern int v##T##_reserve(v##T* v, int reserved_elements); \
+    extern void v##T##_free(v##T* v); \
+    extern v##T v##T##_new(int len); \
+    extern T* v##T##_get(v##T* v, int index); \
+    extern int v##T##_set(v##T* v, int index, T value); \
+    extern int v##T##_shrink_to_fit(v##T* v); \
+    extern int v##T##_push_back(v##T* v, T value); \
+    extern int v##T##_push_front(v##T* v, T value); \
+    extern int v##T##_insert(v##T* v, int index, T value); \
+    extern v##T v##T##_slice(v##T* v, int start, int end); \
+    extern int v##T##_pop(v##T* v, int index); \
+
+#define FOR_EACH(T, vector, block) \
+    do { \
+        for (int i = 0; i < (vector).len; i++) { \
+            T* item = v##T##_get(&(vector), i); \
+            block \
+        } \
+    } while (0)
 
 #endif /* VEC_H */
