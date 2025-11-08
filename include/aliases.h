@@ -15,10 +15,10 @@ typedef long long           i64;
 typedef unsigned long long  u64;
 
 typedef i64                 isize;
-typedef u64               usize;
+typedef u64                 usize;
 #elif __SIZEOF_POINTER__ == 4
-typedef i32               isize;
-typedef u32               usize;
+typedef i32                 isize;
+typedef u32                 usize;
 #else
     #error("Unsupported architecture")
 #endif

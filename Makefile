@@ -1,5 +1,5 @@
 # ============ MILK INFORMATION ============
-VERSION = 0.1
+VERSION = 0.2
 NAME = milk
 SONAME = 1
 LIB = build/lib$(NAME).so.$(VERSION)
@@ -43,8 +43,8 @@ clean:
 
 # ============ INSTALLATION ============
 install:
-	sudo mkdir -p /usr/include/$(NAME)
-	sudo cp include/*.h /usr/include/$(NAME)/
+	sudo rm -rf /usr/include/$(NAME)
+	sudo cp -r include/ /usr/include/$(NAME)
 	sudo cp build/libmilk.so.$(VERSION) /usr/local/lib/lib$(NAME).so.$(VERSION)
 	sudo rm -rf /usr/local/lib/lib$(NAME).so
 	sudo rm -rf /usr/local/lib/lib$(NAME).so.1
