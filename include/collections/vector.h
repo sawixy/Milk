@@ -1,11 +1,9 @@
 #ifndef VECTOR_H
 #define VECTOR_H
 
-#include <aliases.h>
-#include <stdlib.h>
+#include "../aliases.h"
 
 #define ELEMENTS_IN_CHUNK 2048
-#define CHUNKS 4096
 
 typedef struct _vec_chunk {
     void **data;
