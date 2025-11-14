@@ -10,7 +10,7 @@ typedef struct _vec_chunk {
 } _vec_chunk;
 
 typedef struct vec {
-    _vec_chunk **chunks;  // chunks array
+    _vec_chunk **chunks; // chunks array
     u32 len;             // len (elements)
     u32 chunks_cap;      // chunks capacity (chunks)
 } vec;

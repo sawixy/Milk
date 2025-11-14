@@ -9,6 +9,7 @@ typedef struct _queue_chunk {
 
 typedef struct queue {
     vec chunks;
+    
 } queue;
 
 #endif

@@ -1,6 +1,9 @@
 #include <collections/vector.h>
+
 #include <stdlib.h>
+
 #include <log.h>
+
 
 vec new_vec(u32 len) {
     vec vector = {};
@@ -11,12 +14,13 @@ vec new_vec(u32 len) {
         vector.chunks[i] = (_vec_chunk*)malloc(sizeof(_vec_chunk));
         vector.chunks[i]->data = calloc(ELEMENTS_IN_CHUNK, sizeof(void*));
     }
-    
+
     vector.len = len;
     vector.chunks_cap = chunks_capacity_alloc;
 
     return vector;
 }
+
 
 int vec_set(vec* vector, u32 index, void* value){
     if (index / ELEMENTS_IN_CHUNK > vector->chunks_cap) return 1;
@@ -50,4 +54,8 @@ void free_vec(vec* v){
         }
         free(v->chunks);
     }
+
 }
+
+
+

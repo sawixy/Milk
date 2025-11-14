@@ -22,8 +22,9 @@ make all
 
 ## Usage
 ### Header files:
-  - milk/vec.h
-  - milk/hashmap.h
+  - milk/collections/macro_vec.h
+  - milk/collections/hashmap.h
+  - milk/collections/vector.h
   - milk/log.h
   - milk/panic.h
   - milk/utils.h

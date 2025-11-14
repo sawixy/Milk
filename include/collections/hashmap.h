@@ -6,48 +6,25 @@
 #include <string.h>
 #include <math.h>
 #include <openssl/sha.h>
-#include "vec.h"
-#include "aliases.h"
+#include "macro_vec.h"
+#include "../aliases.h"
 
 #define MIN_HM_CAPACITY 64
 #define MIN_BUCKET_SIZE 64
 
-static size_t hash_to_size(const u8 hash[SHA256_DIGEST_LENGTH]) {
-    size_t result = 0;
-    memcpy(&result, hash, sizeof(result));
-    return result;
-}
-
-#ifdef STR_HASH
-size_t hm_str_hash(char *str) {
-    u8 hash[SHA256_DIGEST_LENGTH];
-    SHA256((const u8*)str, strlen(str), hash);
-    return hash_to_size(hash);
-}
-
-i32 hm_str_cmp(i8* a, i8* b) {
-    return strcmp((const char*)a, (const char*)b) == 0;
-}
-#endif
-
-#ifdef INT_HASH
-/* INT_HASH for integral/usize keys: kits vey is size_t and alue is used directly as hash */
-size_t hm_int_hash(size_t value) {
-    return value;
-}
-
-i32 hm_int_cmp(size_t a, size_t b) {
-    return a == b;
-}
-#endif
+extern size_t hash_to_size(const u8 hash[SHA256_DIGEST_LENGTH]);
+extern size_t hm_str_hash(char *str);
+extern i32 hm_str_cmp(i8* a, i8* b);
+extern size_t hm_int_hash(size_t value);
+extern i32 hm_int_cmp(size_t a, size_t b);
 
 #define DECLARE_HASHMAP(K, V) \
     typedef size_t (*hash_fn_t_##K##_##V)(K); \
     typedef i32    (*cmp_fn_t_##K##_##V)(K, K); \
     typedef struct hm_entry_##K##_##V { K key; V value; } hm_entry_##K##_##V; \
-    DEFINE_VEC(hm_entry_##K##_##V) \
+    DECLARE_VEC(hm_entry_##K##_##V) \
     typedef struct hm_bucket_##K##_##V { vhm_entry_##K##_##V entries; } hm_bucket_##K##_##V; \
-    DEFINE_VEC(hm_bucket_##K##_##V) \
+    DECLARE_VEC(hm_bucket_##K##_##V) \
     typedef struct hm_##K##_##V { \
         vhm_bucket_##K##_##V buckets; \
         hash_fn_t_##K##_##V hash_fn; \
@@ -56,7 +33,7 @@ i32 hm_int_cmp(size_t a, size_t b) {
     } hm_##K##_##V; \
     \
     extern hm_##K##_##V hm_##K##_##V##_new(hash_fn_t_##K##_##V hash_fn, cmp_fn_t_##K##_##V cmp_fn); \
-    extern void hm_##K##_##V##_resize(hm_##K##_##V* hm, size_t new_capacity); \
+    extern int hm_##K##_##V##_resize(hm_##K##_##V* hm, size_t new_capacity); \
     extern void hm_##K##_##V##_set(hm_##K##_##V* hm, K key, V value); \
     extern V* hm_##K##_##V##_get(hm_##K##_##V* hm, K key); \
     extern i32 hm_##K##_##V##_remove(hm_##K##_##V* hm, K key); \
@@ -64,19 +41,8 @@ i32 hm_int_cmp(size_t a, size_t b) {
     \
 
 #define DEFINE_HASHMAP(K, V) \
-    typedef size_t (*hash_fn_t_##K##_##V)(K); \
-    typedef i32    (*cmp_fn_t_##K##_##V)(K, K); \
-    typedef struct hm_entry_##K##_##V { K key; V value; } hm_entry_##K##_##V; \
     DEFINE_VEC(hm_entry_##K##_##V) \
-    typedef struct hm_bucket_##K##_##V { vhm_entry_##K##_##V entries; } hm_bucket_##K##_##V; \
     DEFINE_VEC(hm_bucket_##K##_##V) \
-    typedef struct hm_##K##_##V { \
-        vhm_bucket_##K##_##V buckets; \
-        hash_fn_t_##K##_##V hash_fn; \
-        cmp_fn_t_##K##_##V cmp_fn; \
-        size_t size; \
-    } hm_##K##_##V; \
-    \
     /* create */ \
     hm_##K##_##V hm_##K##_##V##_new(hash_fn_t_##K##_##V hash_fn, cmp_fn_t_##K##_##V cmp_fn) { \
         hm_##K##_##V hm; \
@@ -87,8 +53,7 @@ i32 hm_int_cmp(size_t a, size_t b) {
         for (size_t i = 0; i < MIN_HM_CAPACITY; ++i) { \
             hm_bucket_##K##_##V bucket; \
             bucket.entries = vhm_entry_##K##_##V##_new(0); \
-            vhm_entry_##K##_##V##_reserve(&bucket.entries, MIN_BUCKET_SIZE); \
-            vhm_bucket_##K##_##V##_push_back(&hm.buckets, bucket); \
+            vhm_bucket_##K##_##V##_set(&hm.buckets, i, bucket); \
         } \
         return hm; \
     } \
@@ -109,13 +74,13 @@ i32 hm_int_cmp(size_t a, size_t b) {
     } \
     \
     /* resize */ \
-    void hm_##K##_##V##_resize(hm_##K##_##V* hm, size_t new_capacity) { \
+    int hm_##K##_##V##_resize(hm_##K##_##V* hm, size_t new_capacity) { \
         if (new_capacity < MIN_HM_CAPACITY) new_capacity = MIN_HM_CAPACITY; \
         vhm_bucket_##K##_##V new_buckets = vhm_bucket_##K##_##V##_new(new_capacity); \
         for (size_t i = 0; i < new_capacity; ++i) { \
             hm_bucket_##K##_##V bucket; \
             bucket.entries = vhm_entry_##K##_##V##_new(0); \
-            vhm_entry_##K##_##V##_reserve(&bucket.entries, MIN_BUCKET_SIZE); \
+            if (vhm_entry_##K##_##V##_reserve(&bucket.entries, MIN_BUCKET_SIZE)) { return 1; } \
             vhm_bucket_##K##_##V##_push_back(&new_buckets, bucket); \
         } \
         hm_##K##_##V##_rehash_into(hm, &new_buckets); \
@@ -125,18 +90,32 @@ i32 hm_int_cmp(size_t a, size_t b) {
     \
     /* set */ \
     void hm_##K##_##V##_set(hm_##K##_##V* hm, K key, V value) { \
+        LOG_INFO("Resizing if not enough"); \
         if (hm->size >= (hm->buckets.len * 3) / 4) { \
             hm_##K##_##V##_resize(hm, hm->buckets.len * 2); \
         } \
+        LOG_INFO("Getting index"); \
         size_t idx = hm->hash_fn(key) % hm->buckets.len; \
+        LOG_INFO("Getting bucket"); \
         hm_bucket_##K##_##V* bucket = vhm_bucket_##K##_##V##_get(&hm->buckets, idx); \
+        LOG_INFO("bucket: %d, len: %d", idx, bucket->entries.len); \
+        if (!bucket){ \
+            return; \
+        } \
+        LOG_INFO("Iterating in bucket"); \
         for (size_t i = 0; i < bucket->entries.len; ++i) { \
+            LOG_INFO("\tGetting value"); \
             hm_entry_##K##_##V* e = vhm_entry_##K##_##V##_get(&bucket->entries, i); \
+            LOG_INFO("Checking key"); \
             if (hm->cmp_fn(e->key, key)) { e->value = value; return; } \
         } \
+        LOG_INFO("Getting entry"); \
         hm_entry_##K##_##V entry = { .key = key, .value = value }; \
+        LOG_INFO("push to vector"); \
         vhm_entry_##K##_##V##_push_back(&bucket->entries, entry); \
+        LOG_INFO("pushed to vector"); \
         hm->size++; \
+        LOG_INFO("Len: %d", bucket->entries.len); \
     } \
     \
     /* get */ \
@@ -144,9 +123,12 @@ i32 hm_int_cmp(size_t a, size_t b) {
         if (hm->buckets.len == 0) return NULL; \
         size_t idx = hm->hash_fn(key) % hm->buckets.len; \
         hm_bucket_##K##_##V* bucket = vhm_bucket_##K##_##V##_get(&hm->buckets, idx); \
+        LOG_INFO("Iterating, len: %d", bucket->entries.len); \
         for (size_t i = 0; i < bucket->entries.len; ++i) { \
             hm_entry_##K##_##V* e = vhm_entry_##K##_##V##_get(&bucket->entries, i); \
+            LOG_INFO("key: %s and key: %s", e->key, key); \
             if (hm->cmp_fn(e->key, key)) return &e->value; \
+            LOG_INFO("Sorry, not found"); \
         } \
         return NULL; \
     } \
@@ -172,5 +154,9 @@ i32 hm_int_cmp(size_t a, size_t b) {
         vhm_bucket_##K##_##V##_free(&hm->buckets); \
         hm->size = 0; \
     }
+
+#define HASHMAP(K, V) \
+    DECLARE_HASHMAP(K, V) \
+    DEFINE_HASHMAP(K, V)
 
 #endif /* HASHMAP_H */
