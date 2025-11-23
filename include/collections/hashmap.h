@@ -90,32 +90,21 @@ extern i32 hm_int_cmp(size_t a, size_t b);
     \
     /* set */ \
     void hm_##K##_##V##_set(hm_##K##_##V* hm, K key, V value) { \
-        LOG_INFO("Resizing if not enough"); \
         if (hm->size >= (hm->buckets.len * 3) / 4) { \
             hm_##K##_##V##_resize(hm, hm->buckets.len * 2); \
         } \
-        LOG_INFO("Getting index"); \
         size_t idx = hm->hash_fn(key) % hm->buckets.len; \
-        LOG_INFO("Getting bucket"); \
         hm_bucket_##K##_##V* bucket = vhm_bucket_##K##_##V##_get(&hm->buckets, idx); \
-        LOG_INFO("bucket: %d, len: %d", idx, bucket->entries.len); \
         if (!bucket){ \
             return; \
         } \
-        LOG_INFO("Iterating in bucket"); \
         for (size_t i = 0; i < bucket->entries.len; ++i) { \
-            LOG_INFO("\tGetting value"); \
             hm_entry_##K##_##V* e = vhm_entry_##K##_##V##_get(&bucket->entries, i); \
-            LOG_INFO("Checking key"); \
             if (hm->cmp_fn(e->key, key)) { e->value = value; return; } \
         } \
-        LOG_INFO("Getting entry"); \
         hm_entry_##K##_##V entry = { .key = key, .value = value }; \
-        LOG_INFO("push to vector"); \
         vhm_entry_##K##_##V##_push_back(&bucket->entries, entry); \
-        LOG_INFO("pushed to vector"); \
         hm->size++; \
-        LOG_INFO("Len: %d", bucket->entries.len); \
     } \
     \
     /* get */ \
@@ -123,12 +112,9 @@ extern i32 hm_int_cmp(size_t a, size_t b);
         if (hm->buckets.len == 0) return NULL; \
         size_t idx = hm->hash_fn(key) % hm->buckets.len; \
         hm_bucket_##K##_##V* bucket = vhm_bucket_##K##_##V##_get(&hm->buckets, idx); \
-        LOG_INFO("Iterating, len: %d", bucket->entries.len); \
         for (size_t i = 0; i < bucket->entries.len; ++i) { \
             hm_entry_##K##_##V* e = vhm_entry_##K##_##V##_get(&bucket->entries, i); \
-            LOG_INFO("key: %s and key: %s", e->key, key); \
             if (hm->cmp_fn(e->key, key)) return &e->value; \
-            LOG_INFO("Sorry, not found"); \
         } \
         return NULL; \
     } \

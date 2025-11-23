@@ -12,6 +12,7 @@ OBJ_DIR = obj
 INC_DIR = include
 SRC_DIR = src
 TEST_DIR = test
+TEST_BUILD_DIR = $(TEST_DIR)/build
 
 # ============ TOOLCHAIN ============
 CC = gcc
@@ -23,7 +24,10 @@ LIBS = -lcrypto
 C_SOURCES = \
     $(SRC_DIR)/date.c \
     $(SRC_DIR)/utils.c \
-    $(SRC_DIR)/vector.c
+    $(SRC_DIR)/vector.c \
+    $(SRC_DIR)/hashmap.c \
+	$(SRC_DIR)/string.c \
+	$(SRC_DIR)/http.c
 
 ASM_SOURCES = \
     $(SRC_DIR)/context_switch/context_switch_x86_64.S
@@ -43,7 +47,18 @@ HEADERS = \
     $(INC_DIR)/utils.h \
     $(INC_DIR)/collections/hashmap.h \
     $(INC_DIR)/collections/macro_vec.h \
-    $(INC_DIR)/collections/vector.h
+    $(INC_DIR)/collections/vector.h \
+	$(INC_DIR)/http.h \
+
+# ============ TEST SOURCES ============
+TEST_SOURCES = \
+    $(TEST_DIR)/utils.c \
+    $(TEST_DIR)/vec.c \
+    $(TEST_DIR)/log.c \
+    $(TEST_DIR)/hashmap.c \
+	$(TEST_DIR)/http.c
+
+TEST_TARGETS = $(patsubst $(TEST_DIR)/%.c,$(TEST_BUILD_DIR)/%,$(TEST_SOURCES))
 
 # ============ TARGETS ============
 LIBRARY = $(BUILD_DIR)/lib$(NAME).so.$(VERSION)
@@ -81,6 +96,19 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.S
 	@mkdir -p $(dir $@)
 	$(CC) -c -o $@ $<
 
+# ============ TEST RULES ============
+test: $(LIBRARY) $(TEST_TARGETS)
+	@echo "Running tests..."
+	@for test in $(TEST_TARGETS); do \
+		echo "Running $$test..."; \
+		LD_LIBRARY_PATH=$(BUILD_DIR) $$test || exit 1; \
+	done
+	@echo "All tests passed!"
+
+$(TEST_BUILD_DIR)/%: $(TEST_DIR)/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -o $@ $< -L$(BUILD_DIR) -l$(NAME) $(LIBS)
+
 # ============ INSTALLATION ============
 PREFIX = /usr/local
 LIBDIR = $(PREFIX)/lib
@@ -97,6 +125,7 @@ install: $(LIBRARY)
 	install -d $(DESTDIR)$(INCLUDEDIR) $(DESTDIR)$(INCLUDEDIR)/collections
 	install -m 644 $(INC_DIR)/*.h $(DESTDIR)$(INCLUDEDIR)/
 	install -m 644 $(INC_DIR)/collections/*.h $(DESTDIR)$(INCLUDEDIR)/collections/
+	install -m 644 $(INC_DIR)/net/*.h $(DESTDIR)$(INCLUDEDIR)/net/
 	
 	ldconfig || true
 	@echo "Library $(NAME) version $(VERSION) installed successfully"
@@ -114,24 +143,9 @@ uninstall:
 	ldconfig || true
 	@echo "Library $(NAME) uninstalled successfully"
 
-# ============ TESTING ============
-TEST_SOURCES = \
-    $(TEST_DIR)/utils.c \
-    $(TEST_DIR)/vec.c \
-    $(TEST_DIR)/log.c \
-    $(TEST_DIR)/hashmap.c
-
-TEST_TARGETS = $(patsubst $(TEST_DIR)/%.c,$(TEST_DIR)/%,$(TEST_SOURCES))
-
-test: $(LIBRARY) $(TEST_TARGETS)
-
-$(TEST_DIR)/%: $(TEST_DIR)/%.c
-	$(CC) $(CFLAGS) -o $@ $< -L$(BUILD_DIR) -l$(NAME) $(LIBS)
-	LD_LIBRARY_PATH=$(BUILD_DIR) $@
-
 # ============ UTILITIES ============
 clean:
-	rm -rf $(OBJ_DIR) $(BUILD_DIR) $(TEST_TARGETS)
+	rm -rf $(OBJ_DIR) $(BUILD_DIR) $(TEST_BUILD_DIR)
 
 distclean: clean
 	rm -f compile_commands.json

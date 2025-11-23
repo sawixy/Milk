@@ -12,12 +12,14 @@ Milk is a lightweight, ergonomic C library that provides modern utilities while 
 - **Logger** - Configurable logging system
 - **DateTime** - Date and time manipulation
 - **ANSI** - Terminal colors and styles
+- **HTTP** - Parser and formatter
 
 ## Installation
 ```bash
 git clone https://github.com/sawixy/milk
 cd milk
-make all
+make
+sudo make install
 ```
 
 ## Usage
@@ -33,6 +35,7 @@ make all
   - milk/ansi.h
   - milk/context_switch.h
   - milk/aliases.h
+  - milk/http.h
 
 ## Basic Example
 ```c

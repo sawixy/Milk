@@ -89,20 +89,14 @@
     int v##T##_reserve(v##T* v, int reserved_elements) { \
         if (!v || reserved_elements < 0) return 1; \
         if (!v->chunks){ return 1; } \
-        LOG_INFO("Elements to chunks"); \
         int required_chunks = v##T##_elements_to_chunks(reserved_elements); \
-        LOG_INFO("Required chunks: %d", required_chunks); \
         if (required_chunks < MIN_CAPACITY) required_chunks = MIN_CAPACITY; \
         if (required_chunks > MAX_CHUNKS) return 1; \
         if (required_chunks <= v->capacity) return 0; \
-        LOG_INFO("Allocation iterating"); \
         for (int i = v->capacity; i < required_chunks; ++i) { \
-            LOG_INFO("Allocating"); \
             v->chunks[i] = (v##T##_chunk)malloc(sizeof(T) * ELEMENT_IN_CHUNK); \
-            LOG_INFO("malloc used"); \
             if (!v->chunks[i]) { \
                 for (int j = v->capacity; j < i; ++j) { free(v->chunks[j]); v->chunks[j] = NULL; } \
-                LOG_INFO("Failed to alloc chunk"); \
                 return 1; \
             } \
         } \
@@ -121,7 +115,6 @@
         if (chunk >= v->capacity || v->chunks[chunk] == NULL) return 1; \
         v->chunks[chunk][offset] = value; \
         v->len += 1; \
-        LOG_INFO("Len increased, len: %d", v->len); \
         return 0; \
     } \
     \

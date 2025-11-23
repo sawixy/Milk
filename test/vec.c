@@ -1,31 +1,29 @@
 #include <milk/aliases.h>
-#include <milk/collections/vector.h>
+#include <milk/collections/macro_vec.h>
 #include <stdio.h>
 #include <milk/log.h>
 #include <stdint.h>
 
-const u64 k = 4543873948;
+const u64 k = 4543;
+
+DECLARE_VEC(str);
+DEFINE_VEC(str);
 
 int main(){
-    vec v = new_vec(k);
+    vstr v = vstr_new(1);
+    vstr_set(&v, 0, "Hello World!");
+    vstr_push_back(&v, "WTF? It working?");
 
-    for (int i = 0; i < k; i++){
-        if (vec_set(&v, i, (void*)i)){
-            continue;
-        }
+    str* s = vstr_get(&v, 0);
+    if (!s){
+        LOG_ERROR("Фаак, не работает, опять NULL");
     }
 
-    for (int i = 0; i < k; i++){
-        i32* j;
-        if ((j = (i32*)vec_get(&v, i)) == NULL) {
-            break;
-        }
-        else {
-            LOG_OK("%d", *j);
-        }
+    LOG_INFO("Йоооу, работает: %s", *s);
+
+    s = vstr_get(&v, 1);
+    if (!s){
+        LOG_ERROR("Фаак, не работает, опять NULL");
     }
-    
-    free_vec(&v);
-    printf("Vector freed successfully\n");
-    return 0;
+    LOG_INFO("Йоооу, работает ещё раз: %s", *s);
 }
