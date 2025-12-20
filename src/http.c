@@ -256,7 +256,7 @@ ParseResult parseHTTP(HTTPparser* parser, char* data) {
         
         if (content_length > 0 && parser->pointer + content_length <= size) {
             if (parser->parsertype == REQUEST) {
-                free(parser->parsed.req.body); // освобождаем предыдущее значение если есть
+                free(parser->parsed.req.body);
                 parser->parsed.req.body = malloc(content_length + 1);
                 strncpy(parser->parsed.req.body, buf + parser->pointer, content_length);
                 parser->parsed.req.body[content_length] = '\0';
