@@ -4,7 +4,6 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include <math.h>
 #include <openssl/sha.h>
 #include "macro_vec.h"
 #include "../aliases.h"
