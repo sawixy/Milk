@@ -1,7 +1,7 @@
 #ifndef HTTP_H
 #define HTTP_H
 
-#include <milk/collections/macro_vec.h>
+#include "collections/macro_vec.h"
 
 #define MAX_HEADERS 256
 #define MAX_HEADER_LENGTH 128

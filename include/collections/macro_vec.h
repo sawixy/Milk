@@ -5,7 +5,7 @@
 #include <string.h>
 #include <stdint.h>
 
-#include <milk/aliases.h>
+#include "../aliases.h"
 
 #define MAX_CHUNKS 65536
 #define ELEMENT_IN_CHUNK 256

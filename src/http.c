@@ -2,7 +2,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include <milk/log.h>
 
 DEFINE_VEC(HTTPhead);
 
